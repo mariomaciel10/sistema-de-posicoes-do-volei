@@ -151,4 +151,555 @@ router.get("/", async (req, res) => {
     try {
         const jogadores = await repositorio.listar()
         res.status(200).json(jogadores)
-    } catch (erro)
+    } catch (erro) {
+        res.status(500).json({
+            mensagem: "Erro ao listar jogadores"
+        })
+    }
+})
+```
+
+**Como funciona:**
+
+1. `router.get("/")` cria uma rota GET para consultar os jogadores.
+2. `async` permite utilizar operações assíncronas.
+3. `req` representa a requisição recebida.
+4. `res` representa a resposta enviada pelo servidor.
+5. `try` executa o código que pode apresentar erros.
+6. `await repositorio.listar()` chama a função que busca os jogadores no arquivo JSON.
+7. `res.status(200).json(jogadores)` retorna os dados encontrados com o código HTTP 200.
+8. `catch` captura possíveis erros durante a execução.
+9. `res.status(500)` informa que ocorreu um erro interno no servidor.
+
+**Objetivo:** apresentar todos os jogadores cadastrados.
+
+## 5.2 GET — Buscar jogador por ID
+
+```javascript
+router.get("/:id", async (req, res) => {
+    try {
+        const jogador = await repositorio.buscarPorId(req.params.id)
+
+        if (!jogador) {
+            return res.status(404).json({
+                mensagem: "Jogador não encontrado"
+            })
+        }
+
+        res.status(200).json(jogador)
+    } catch (erro) {
+        res.status(500).json({
+            mensagem: "Erro ao buscar jogador"
+        })
+    }
+})
+```
+
+**Como funciona:**
+
+1. `/:id` representa um parâmetro variável na URL.
+2. `req.params.id` captura o ID informado na requisição.
+3. `repositorio.buscarPorId()` procura o jogador correspondente.
+4. `if (!jogador)` verifica se o jogador não foi encontrado.
+5. `return` encerra a execução da rota após enviar a resposta de erro.
+6. `res.status(404)` informa que o registro não foi encontrado.
+7. Caso exista, o jogador é retornado com status 200.
+
+**Objetivo:** localizar um jogador específico através de seu identificador.
+
+Exemplo:
+
+`GET http://localhost:3000/jogadores/1`
+
+## 5.3 POST — Cadastrar jogador
+
+```javascript
+router.post("/", async (req, res) => {
+    try {
+        const { nome, posicao } = req.body
+
+        if (!nome || !posicao) {
+            return res.status(400).json({
+                mensagem: "Nome e posição são obrigatórios"
+            })
+        }
+
+        const jogadores = await repositorio.listar()
+
+        const novoJogador = {
+            id: jogadores.length > 0
+                ? Math.max(...jogadores.map(j => j.id)) + 1
+                : 1,
+            nome,
+            posicao
+        }
+
+        await repositorio.adicionar(novoJogador)
+
+        res.status(201).json({
+            mensagem: "Jogador cadastrado com sucesso!",
+            jogador: novoJogador
+        })
+    } catch (erro) {
+        res.status(500).json({
+            mensagem: "Erro ao cadastrar jogador"
+        })
+    }
+})
+```
+
+**Como funciona:**
+
+1. `router.post("/")` cria uma rota para cadastrar jogadores.
+2. `req.body` recebe os dados enviados no corpo da requisição.
+3. `{ nome, posicao }` utiliza desestruturação para extrair as informações.
+4. `if (!nome || !posicao)` verifica se os campos obrigatórios foram preenchidos.
+5. `res.status(400)` retorna erro quando faltam informações.
+6. `repositorio.listar()` consulta os jogadores já cadastrados.
+7. `jogadores.length` verifica a quantidade de registros.
+8. `Math.max(...jogadores.map(j => j.id)) + 1` encontra o maior ID existente e acrescenta 1, gerando um novo identificador.
+9. Se a lista estiver vazia, o primeiro ID será 1.
+10. `novoJogador` cria o objeto que representa o novo jogador.
+11. `repositorio.adicionar()` salva o novo registro no arquivo JSON.
+12. `res.status(201)` informa que o cadastro foi realizado com sucesso.
+
+**Objetivo:** permitir que novos jogadores sejam adicionados ao sistema.
+
+Exemplo de dados enviados:
+
+```json
+{
+    "nome": "Lucas Oliveira",
+    "posicao": "Levantador"
+}
+```
+
+## 5.4 PUT — Atualizar jogador
+
+```javascript
+router.put("/:id", async (req, res) => {
+    try {
+        const { nome, posicao } = req.body
+
+        if (!nome && !posicao) {
+            return res.status(400).json({
+                mensagem: "Informe pelo menos um dado para atualizar"
+            })
+        }
+
+        const jogador = await repositorio.atualizar(
+            req.params.id,
+            { nome, posicao }
+        )
+
+        if (!jogador) {
+            return res.status(404).json({
+                mensagem: "Jogador não encontrado"
+            })
+        }
+
+        res.status(200).json({
+            mensagem: "Jogador atualizado com sucesso!",
+            jogador
+        })
+    } catch (erro) {
+        res.status(500).json({
+            mensagem: "Erro ao atualizar jogador"
+        })
+    }
+})
+```
+
+**Como funciona:**
+
+1. `router.put("/:id")` cria uma rota para atualizar um jogador específico.
+2. `req.params.id` identifica qual jogador será atualizado.
+3. `req.body` recebe os novos dados.
+4. `if (!nome && !posicao)` verifica se pelo menos um campo foi informado.
+5. `repositorio.atualizar()` procura o jogador e realiza a atualização.
+6. Se o jogador não existir, a rota retorna status 404.
+7. Se a atualização funcionar, retorna status 200 e os dados atualizados.
+
+**Objetivo:** modificar as informações de um jogador já cadastrado.
+
+Exemplo:
+
+```json
+{
+    "nome": "Lucas Oliveira Atualizado",
+    "posicao": "Oposto"
+}
+```
+
+## 5.5 DELETE — Remover jogador
+
+```javascript
+router.delete("/:id", async (req, res) => {
+    try {
+        const removido = await repositorio.remover(req.params.id)
+
+        if (!removido) {
+            return res.status(404).json({
+                mensagem: "Jogador não encontrado"
+            })
+        }
+
+        res.status(200).json({
+            mensagem: "Jogador removido com sucesso!"
+        })
+    } catch (erro) {
+        res.status(500).json({
+            mensagem: "Erro ao remover jogador"
+        })
+    }
+})
+```
+
+**Como funciona:**
+
+1. `router.delete("/:id")` cria uma rota para excluir um jogador.
+2. `req.params.id` recebe o identificador do jogador que será removido.
+3. `repositorio.remover()` executa a operação de exclusão.
+4. A variável `removido` recebe o resultado da operação.
+5. `if (!removido)` verifica se nenhum jogador foi removido.
+6. Caso não exista o ID informado, retorna status 404.
+7. Se a exclusão funcionar, retorna status 200 com uma mensagem de confirmação.
+
+**Objetivo:** excluir jogadores cadastrados no sistema.
+
+## 5.6 Exportação das rotas
+
+```javascript
+module.exports = router
+```
+
+Essa linha exporta o roteador para que ele possa ser importado pelo arquivo `servidor.js`.
+
+---
+
+# 6. Funcionamento do repositório — repositorio.js
+
+O repositório é responsável por realizar a comunicação entre a API e o arquivo JSON.
+
+Ele concentra as funções responsáveis pela manipulação dos dados, evitando que todas as operações precisem ser escritas diretamente nas rotas.
+
+### Importações e caminho do arquivo
+
+```javascript
+const fs = require("fs/promises")
+const path = require("path")
+
+const caminho = path.join(__dirname, "jogadores.json")
+```
+
+**Explicação:**
+
+- `fs/promises`: permite realizar operações com arquivos utilizando Promises e `async/await`.
+- `path`: disponibiliza funções para trabalhar com caminhos de diretórios e arquivos.
+- `path.join()`: combina os caminhos informados.
+- `__dirname`: representa o diretório onde o arquivo `repositorio.js` está localizado.
+- `caminho`: guarda o caminho completo do arquivo `jogadores.json`.
+
+## 6.1 Função listar()
+
+```javascript
+async function listar() {
+    const dados = await fs.readFile(caminho, "utf-8")
+    return JSON.parse(dados)
+}
+```
+
+**Explicação:**
+
+- `async function listar()` cria uma função assíncrona.
+- `fs.readFile()` realiza a leitura do arquivo JSON.
+- `caminho` indica qual arquivo será lido.
+- `"utf-8"` define a codificação do texto.
+- `JSON.parse()` transforma o texto JSON em um array de objetos JavaScript.
+- `return` devolve a lista de jogadores.
+
+**Objetivo:** consultar todos os registros armazenados.
+
+## 6.2 Função salvar()
+
+```javascript
+async function salvar(jogadores) {
+    const dados = JSON.stringify(jogadores, null, 2)
+    await fs.writeFile(caminho, dados, "utf-8")
+}
+```
+
+**Explicação:**
+
+- Recebe a lista de jogadores como parâmetro.
+- `JSON.stringify()` transforma os objetos JavaScript em texto JSON.
+- O primeiro argumento representa os dados.
+- `null` indica que não será utilizado um substituidor de propriedades.
+- `2` define a indentação de dois espaços para facilitar a leitura.
+- `fs.writeFile()` grava os dados no arquivo.
+- `await` espera a gravação terminar.
+
+**Objetivo:** salvar as alterações no arquivo `jogadores.json`.
+
+## 6.3 Função buscarPorId()
+
+```javascript
+async function buscarPorId(id) {
+    const jogadores = await listar()
+
+    return jogadores.find(
+        jogador => jogador.id === Number(id)
+    )
+}
+```
+
+**Explicação:**
+
+- Recebe um ID como parâmetro.
+- `listar()` busca todos os jogadores.
+- `find()` procura o primeiro elemento que atende à condição.
+- `jogador.id` acessa o identificador de cada jogador.
+- `Number(id)` converte o ID recebido para número.
+- `===` compara os valores e seus tipos.
+
+**Objetivo:** localizar um jogador pelo seu ID.
+
+## 6.4 Função adicionar()
+
+```javascript
+async function adicionar(jogador) {
+    const jogadores = await listar()
+
+    jogadores.push(jogador)
+
+    await salvar(jogadores)
+
+    return jogador
+}
+```
+
+**Explicação:**
+
+- Recebe um objeto contendo os dados do novo jogador.
+- `listar()` recupera os registros existentes.
+- `push()` adiciona o novo jogador ao final do array.
+- `salvar()` grava a lista atualizada no JSON.
+- `return jogador` devolve o registro adicionado.
+
+**Objetivo:** cadastrar e armazenar um novo jogador.
+
+## 6.5 Função atualizar()
+
+```javascript
+async function atualizar(id, novosDados) {
+    const jogadores = await listar()
+
+    const indice = jogadores.findIndex(
+        jogador => jogador.id === Number(id)
+    )
+
+    if (indice === -1) {
+        return null
+    }
+
+    jogadores[indice] = {
+        ...jogadores[indice],
+        ...novosDados
+    }
+
+    await salvar(jogadores)
+
+    return jogadores[indice]
+}
+```
+
+**Explicação:**
+
+- Recebe o ID do jogador e os novos dados.
+- `listar()` recupera os registros.
+- `findIndex()` procura a posição do jogador dentro do array.
+- Se o resultado for `-1`, significa que o jogador não foi encontrado.
+- `return null` indica que não existe registro correspondente.
+- `jogadores[indice]` acessa o jogador encontrado.
+- `...` é o operador spread, utilizado para copiar propriedades de objetos.
+- `...jogadores[indice]` mantém os dados anteriores.
+- `...novosDados` aplica as informações recebidas.
+- `salvar()` grava a lista atualizada.
+- `return jogadores[indice]` devolve o jogador modificado.
+
+**Objetivo:** atualizar os dados de um jogador sem substituir todo o registro.
+
+## 6.6 Função remover()
+
+```javascript
+async function remover(id) {
+    const jogadores = await listar()
+
+    const novaLista = jogadores.filter(
+        jogador => jogador.id !== Number(id)
+    )
+
+    if (novaLista.length === jogadores.length) {
+        return false
+    }
+
+    await salvar(novaLista)
+
+    return true
+}
+```
+
+**Explicação:**
+
+- Recebe o ID do jogador que será removido.
+- `listar()` recupera todos os jogadores.
+- `filter()` cria um novo array mantendo somente os jogadores que não possuem o ID informado.
+- `!==` significa diferente em valor ou tipo.
+- `novaLista.length` verifica o tamanho da lista depois da filtragem.
+- Se o tamanho não mudar, nenhum jogador foi encontrado para remoção.
+- `return false` indica que a exclusão não aconteceu.
+- `salvar()` grava a nova lista no JSON.
+- `return true` confirma que o jogador foi removido.
+
+**Objetivo:** excluir um jogador e atualizar o arquivo de armazenamento.
+
+## 6.7 Exportação das funções
+
+```javascript
+module.exports = {
+    listar,
+    salvar,
+    buscarPorId,
+    adicionar,
+    atualizar,
+    remover
+}
+```
+
+Essa estrutura exporta todas as funções do repositório para que possam ser utilizadas em outros arquivos, principalmente em `jogadores.js`.
+
+---
+
+# 7. Arquivo jogadores.json
+
+O arquivo `jogadores.json` funciona como o armazenamento dos dados da aplicação.
+
+Ele guarda as informações dos jogadores em uma estrutura de array de objetos.
+
+### Exemplo:
+
+```json
+[
+    {
+        "id": 1,
+        "nome": "Lucas Oliveira",
+        "posicao": "Levantador"
+    },
+    {
+        "id": 2,
+        "nome": "Pedro Henrique",
+        "posicao": "Oposto"
+    }
+]
+```
+
+### Significado dos campos
+
+- `id`: identificador único utilizado para localizar cada jogador.
+- `nome`: nome do jogador.
+- `posicao`: posição que o jogador ocupa na equipe.
+
+Quando um jogador é cadastrado, atualizado ou removido, o repositório modifica esse arquivo.
+
+Dessa forma, os dados continuam armazenados mesmo após o encerramento do servidor.
+
+---
+
+# 8. O que é CRUD?
+
+CRUD é um conjunto de quatro operações fundamentais utilizadas para manipular dados em um sistema.
+
+| Operação | Método HTTP | Função |
+|---|---|---|
+| Create | POST | Criar novos jogadores. |
+| Read | GET | Consultar jogadores. |
+| Update | PUT | Atualizar informações. |
+| Delete | DELETE | Excluir jogadores. |
+
+No projeto, essas operações são realizadas através das rotas da API e executadas pelo repositório.
+
+# 9. Códigos de resposta HTTP
+
+A API utiliza códigos HTTP para informar o resultado de cada requisição.
+
+| Código | Significado | Quando é utilizado |
+|---|---|---|
+| 200 | OK | Operação realizada com sucesso. |
+| 201 | Created | Jogador cadastrado. |
+| 400 | Bad Request | Dados obrigatórios não informados. |
+| 404 | Not Found | Jogador não encontrado. |
+| 500 | Internal Server Error | Erro interno durante a operação. |
+
+Esses códigos ajudam a identificar se uma requisição foi executada corretamente ou se ocorreu algum problema.
+
+# 10. Testes utilizando Bruno
+
+O Bruno é utilizado para testar as rotas da API sem precisar criar uma interface visual.
+
+Com ele, é possível enviar requisições HTTP e verificar as respostas do servidor.
+
+### Requisições disponíveis
+
+| Método | URL | Descrição |
+|---|---|---|
+| GET | `http://localhost:3000/jogadores` | Lista todos os jogadores. |
+| GET | `http://localhost:3000/jogadores/1` | Busca o jogador de ID 1. |
+| POST | `http://localhost:3000/jogadores` | Cadastra um novo jogador. |
+| PUT | `http://localhost:3000/jogadores/1` | Atualiza o jogador de ID 1. |
+| DELETE | `http://localhost:3000/jogadores/1` | Remove o jogador de ID 1. |
+
+### Exemplo de cadastro no Bruno
+
+Método: POST
+
+Body → JSON:
+
+```json
+{
+    "nome": "Lucas Oliveira",
+    "posicao": "Levantador"
+}
+```
+
+A resposta esperada é o código 201, acompanhado de uma mensagem de sucesso e dos dados do jogador cadastrado.
+
+# 11. Conceitos de JavaScript utilizados
+
+Durante o desenvolvimento, foram utilizados vários conceitos importantes:
+
+| Conceito | Aplicação no projeto |
+|---|---|
+| `const` | Declarar variáveis que não serão reatribuídas. |
+| `require()` | Importar módulos e arquivos. |
+| `module.exports` | Exportar funções e rotas. |
+| Funções | Organizar as operações do sistema. |
+| `async/await` | Trabalhar com operações assíncronas. |
+| `try/catch` | Tratar erros durante a execução. |
+| `if` | Criar condições e validações. |
+| `return` | Retornar valores e encerrar a execução de uma função. |
+| `map()` | Percorrer os jogadores e obter seus IDs. |
+| `find()` | Encontrar um jogador. |
+| `findIndex()` | Encontrar a posição de um jogador no array. |
+| `filter()` | Criar uma lista sem determinado jogador. |
+| `push()` | Adicionar um jogador ao array. |
+| Spread (`...`) | Copiar e combinar propriedades de objetos. |
+| `JSON.parse()` | Converter texto JSON em objetos JavaScript. |
+| `JSON.stringify()` | Converter objetos JavaScript em texto JSON. |
+
+# 12. Conclusão
+
+O desenvolvimento do Sistema de Posições do Vôlei 2.0 permitiu aplicar conceitos de programação orientada a objetos, desenvolvimento de APIs, organização de arquivos, manipulação de dados e tratamento de erros.
+
+A utilização do Express possibilitou criar uma API organizada por rotas, enquanto o repositório centralizou as operações de manipulação dos jogadores. O arquivo JSON foi utilizado para garantir a persistência dos dados, e o Bruno permitiu testar o funcionamento das requisições.
+
+Com essa estrutura, o projeto possui uma base organizada e preparada para receber novas funcionalidades, como validação de posições, gerenciamento de equipes e implementação do rodízio do vôlei.
