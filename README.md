@@ -703,3 +703,390 @@ O desenvolvimento do Sistema de Posições do Vôlei 2.0 permitiu aplicar concei
 A utilização do Express possibilitou criar uma API organizada por rotas, enquanto o repositório centralizou as operações de manipulação dos jogadores. O arquivo JSON foi utilizado para garantir a persistência dos dados, e o Bruno permitiu testar o funcionamento das requisições.
 
 Com essa estrutura, o projeto possui uma base organizada e preparada para receber novas funcionalidades, como validação de posições, gerenciamento de equipes e implementação do rodízio do vôlei.
+
+# 13. Como executar e testar o projeto
+
+Esta seção apresenta o procedimento para iniciar o servidor e testar todas as funcionalidades da API utilizando o Bruno.
+
+## 13.1. Pré-requisitos
+
+Antes de executar o projeto, é necessário ter instalado:
+
+- Node.js: ambiente para executar o JavaScript.
+- Visual Studio Code: editor utilizado para desenvolver o projeto.
+- Bruno: ferramenta para testar requisições HTTP.
+
+Também é necessário ter as dependências do projeto instaladas.
+
+## 13.2. Instalação das dependências
+
+Abra o terminal do Visual Studio Code na pasta principal do projeto.
+
+Execute:
+
+```bash
+npm install
+```
+
+Esse comando instala as dependências registradas no arquivo `package.json`.
+
+Caso o Express ainda não esteja instalado, execute:
+
+```bash
+npm install express
+```
+
+## 13.3. Inicializando o servidor
+
+Com as dependências instaladas, execute no terminal:
+
+```bash
+node servidor.js
+```
+
+Se tudo estiver correto, aparecerá a seguinte mensagem:
+
+```text
+Servidor rodando na porta 3000
+```
+
+Isso significa que o servidor está funcionando e pronto para receber requisições.
+
+**Importante:** mantenha o terminal aberto enquanto estiver testando a API.
+
+## 13.4. Configurando o Bruno
+
+Abra o Bruno e crie uma coleção para organizar as requisições do projeto.
+
+Crie as seguintes requisições:
+
+1. Listar jogadores.
+2. Buscar jogador por ID.
+3. Cadastrar jogador.
+4. Atualizar jogador.
+5. Remover jogador.
+
+Todas as requisições utilizarão o endereço principal:
+
+```text
+http://localhost:3000/jogadores
+```
+
+---
+
+# 14. Testando as rotas da API
+
+## 14.1. Teste GET — Listar jogadores
+
+**Objetivo:** verificar se a API consegue consultar todos os jogadores armazenados no arquivo `jogadores.json`.
+
+**Configuração no Bruno:**
+
+- Método: GET
+- URL: `http://localhost:3000/jogadores`
+
+Não é necessário enviar Body.
+
+**Resultado esperado:**
+
+Status HTTP: `200 OK`
+
+Exemplo de resposta:
+
+```json
+[
+    {
+        "id": 1,
+        "nome": "Lucas Oliveira",
+        "posicao": "Levantador"
+    },
+    {
+        "id": 2,
+        "nome": "Pedro Henrique",
+        "posicao": "Oposto"
+    }
+]
+```
+
+**O que verificar:**
+
+- Se a requisição foi executada sem erros.
+- Se os jogadores cadastrados aparecem na resposta.
+- Se os dados correspondem ao conteúdo do arquivo JSON.
+
+## 14.2. Teste GET — Buscar jogador por ID
+
+**Objetivo:** verificar se a API consegue encontrar um jogador específico utilizando seu identificador.
+
+**Configuração no Bruno:**
+
+- Método: GET
+- URL: `http://localhost:3000/jogadores/1`
+
+O número `1` representa o ID do jogador que será consultado.
+
+**Resultado esperado:**
+
+Status HTTP: `200 OK`
+
+```json
+{
+    "id": 1,
+    "nome": "Lucas Oliveira",
+    "posicao": "Levantador"
+}
+```
+
+**Teste adicional:**
+
+Informe um ID que não exista:
+
+```text
+GET http://localhost:3000/jogadores/999
+```
+
+Resultado esperado:
+
+Status HTTP: `404 Not Found`
+
+```json
+{
+    "mensagem": "Jogador não encontrado"
+}
+```
+
+**O que verificar:**
+
+- Se a API encontra o jogador pelo ID.
+- Se retorna os dados corretos.
+- Se apresenta uma mensagem quando o jogador não existe.
+
+## 14.3. Teste POST — Cadastrar jogador
+
+**Objetivo:** verificar se a API consegue cadastrar um novo jogador e salvar suas informações no arquivo JSON.
+
+**Configuração no Bruno:**
+
+- Método: POST
+- URL: `http://localhost:3000/jogadores`
+- Body: JSON
+
+**Dados enviados:**
+
+```json
+{
+    "nome": "Gabriel Santos",
+    "posicao": "Ponteiro"
+}
+```
+
+**Resultado esperado:**
+
+Status HTTP: `201 Created`
+
+```json
+{
+    "mensagem": "Jogador cadastrado com sucesso!",
+    "jogador": {
+        "id": 3,
+        "nome": "Gabriel Santos",
+        "posicao": "Ponteiro"
+    }
+}
+```
+
+O ID será definido automaticamente pelo sistema, considerando os IDs existentes.
+
+**Teste de validação:**
+
+Tente cadastrar um jogador sem informar a posição:
+
+```json
+{
+    "nome": "Gabriel Santos"
+}
+```
+
+Resultado esperado:
+
+Status HTTP: `400 Bad Request`
+
+```json
+{
+    "mensagem": "Nome e posição são obrigatórios"
+}
+```
+
+**O que verificar:**
+
+- Se o jogador foi cadastrado.
+- Se o ID foi gerado automaticamente.
+- Se os dados foram adicionados ao `jogadores.json`.
+- Se o sistema impede o cadastro sem nome ou posição.
+
+## 14.4. Teste PUT — Atualizar jogador
+
+**Objetivo:** verificar se a API consegue modificar as informações de um jogador já cadastrado.
+
+**Configuração no Bruno:**
+
+- Método: PUT
+- URL: `http://localhost:3000/jogadores/1`
+- Body: JSON
+
+**Dados enviados:**
+
+```json
+{
+    "nome": "Gabriel Santos Atualizado",
+    "posicao": "Oposto"
+}
+```
+
+**Resultado esperado:**
+
+Status HTTP: `200 OK`
+
+```json
+{
+    "mensagem": "Jogador atualizado com sucesso!",
+    "jogador": {
+        "id": 1,
+        "nome": "Gabriel Santos Atualizado",
+        "posicao": "Oposto"
+    }
+}
+```
+
+**Teste de validação:**
+
+Envie um objeto vazio:
+
+```json
+{}
+```
+
+Resultado esperado:
+
+Status HTTP: `400 Bad Request`
+
+```json
+{
+    "mensagem": "Informe pelo menos um dado para atualizar"
+}
+```
+
+**O que verificar:**
+
+- Se o jogador correto foi atualizado.
+- Se o ID permaneceu o mesmo.
+- Se as informações foram modificadas no arquivo JSON.
+- Se o sistema identifica jogadores inexistentes.
+
+## 14.5. Teste DELETE — Remover jogador
+
+**Objetivo:** verificar se a API consegue excluir um jogador cadastrado.
+
+**Configuração no Bruno:**
+
+- Método: DELETE
+- URL: `http://localhost:3000/jogadores/1`
+
+Não é necessário enviar Body.
+
+**Resultado esperado:**
+
+Status HTTP: `200 OK`
+
+```json
+{
+    "mensagem": "Jogador removido com sucesso!"
+}
+```
+
+**Teste adicional:**
+
+Tente remover novamente o mesmo ID:
+
+```text
+DELETE http://localhost:3000/jogadores/1
+```
+
+Resultado esperado:
+
+Status HTTP: `404 Not Found`
+
+```json
+{
+    "mensagem": "Jogador não encontrado"
+}
+```
+
+**O que verificar:**
+
+- Se o jogador foi removido.
+- Se ele desapareceu do arquivo `jogadores.json`.
+- Se a API retorna erro ao tentar remover um jogador inexistente.
+
+---
+
+# 15. Verificando a persistência dos dados
+
+A persistência é a capacidade de manter os dados armazenados mesmo depois que o servidor é encerrado.
+
+Para verificar esse funcionamento:
+
+1. Cadastre um jogador utilizando POST.
+2. Abra o arquivo `jogadores.json`.
+3. Confira se o novo jogador aparece no arquivo.
+4. Encerre o servidor pressionando `Ctrl + C` no terminal.
+5. Inicie novamente com `node servidor.js`.
+6. Execute um GET no Bruno.
+
+Se o jogador continuar aparecendo, significa que os dados foram armazenados corretamente e não dependem apenas da memória do servidor.
+
+Também é possível verificar se as operações PUT e DELETE modificam o arquivo JSON.
+
+# 16. Testes de erros e validações
+
+Além de testar as operações principais, é importante verificar como a API se comporta diante de informações inválidas.
+
+| Teste | Resultado esperado |
+|---|---|
+| Listar jogadores existentes | 200 |
+| Buscar ID existente | 200 |
+| Buscar ID inexistente | 404 |
+| Cadastrar sem nome | 400 |
+| Cadastrar sem posição | 400 |
+| Atualizar sem informar dados | 400 |
+| Atualizar ID inexistente | 404 |
+| Remover ID inexistente | 404 |
+
+Esses testes ajudam a verificar se a API consegue tratar situações inesperadas e fornecer respostas adequadas.
+
+# 17. Checklist final de testes
+
+Antes de considerar a API testada, confira os seguintes itens:
+
+- [ ] O servidor inicia corretamente.
+- [ ] O GET lista todos os jogadores.
+- [ ] O GET por ID encontra um jogador.
+- [ ] O GET retorna 404 para ID inexistente.
+- [ ] O POST cadastra um jogador.
+- [ ] O POST impede cadastro sem nome ou posição.
+- [ ] O PUT atualiza os dados de um jogador.
+- [ ] O PUT impede atualização sem informações.
+- [ ] O DELETE remove um jogador.
+- [ ] O DELETE retorna 404 para jogador inexistente.
+- [ ] Os dados são salvos no arquivo `jogadores.json`.
+- [ ] Os dados continuam disponíveis depois de reiniciar o servidor.
+
+# 18. Conclusão dos testes
+
+Os testes realizados com o Bruno permitem verificar o funcionamento das rotas da API e a comunicação entre o servidor Express, o repositório e o arquivo JSON.
+
+Através das requisições GET, POST, PUT e DELETE, é possível confirmar se o sistema consegue consultar, cadastrar, atualizar e remover jogadores.
+
+A verificação do arquivo `jogadores.json` também permite confirmar a persistência dos dados, garantindo que as alterações realizadas sejam armazenadas.
+
+Dessa forma, os testes ajudam a identificar erros, validar as funcionalidades e garantir que a estrutura principal do sistema esteja funcionando corretamente.
