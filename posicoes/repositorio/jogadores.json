@@ -1,42 +1,57 @@
 [
   {
     "id": 1,
-    "nome": "mario",
-    "posicao": "goleiro"
+    "nome": "q",
+    "posicao": "Levantador"
   },
   {
     "id": 2,
-    "nome": "mario",
-    "posicao": "Oposto"
+    "nome": "w",
+    "posicao": "Levantador"
   },
   {
     "id": 3,
-    "nome": "renan",
-    "posicao": "Líbero"
+    "nome": "q",
+    "posicao": "Oposto"
   },
   {
     "id": 4,
-    "nome": "zé",
+    "nome": "q",
     "posicao": "Ponteiro"
   },
   {
     "id": 5,
-    "nome": "mateus",
-    "posicao": "Ponteiro"
+    "nome": "q",
+    "posicao": "Central"
   },
   {
     "id": 6,
-    "nome": "kiara",
-    "posicao": "Levantador"
+    "nome": "43",
+    "posicao": "Central"
   },
   {
     "id": 7,
-    "nome": "mario",
-    "posicao": "Oposto"
+    "nome": "m",
+    "posicao": "Levantador"
   },
   {
     "id": 8,
-    "nome": "renan",
+    "nome": "w",
+    "posicao": "Oposto"
+  },
+  {
+    "id": 9,
+    "nome": "3",
+    "posicao": "Oposto"
+  },
+  {
+    "id": 10,
+    "nome": "r",
     "posicao": "Ponteiro"
+  },
+  {
+    "id": 11,
+    "nome": "t",
+    "posicao": "Líbero"
   }
 ]

@@ -15,7 +15,8 @@ async function prompt(pergunta) {
 
 async function requisicao(metodo, dados = null, id = "") {
     try {
-        const resposta = await fetch(`${URL}/${id}`, {
+        const endpoint = id ? `${URL}/${id}` : URL
+        const resposta = await fetch(endpoint, {
             method: metodo,
             headers: { "Content-Type": "application/json" },
             body: dados ? JSON.stringify(dados) : undefined
